@@ -4,6 +4,7 @@ const { ApolloServer } = require("apollo-server-express");
 
 const typeDefs = require("./src/graphql/schema");
 const resolvers = require("./src/graphql/resolvers");
+const jwt = require("jsonwebtoken");
 
 const app = express();
 
@@ -12,7 +13,20 @@ const server = new ApolloServer({
   resolvers,
   context: ({ req }) => {
     const token = req.headers.authorization || "";
-    return { userId: "demo-user" }; // improve later
+
+    try {
+      let userId = null;
+      if (token.startsWith("Bearer ")) {
+        const actualToken = token.split(" ")[1];
+        const decoded = jwt.verify(actualToken, process.env.JWT_SECRET);
+        userId = decoded.userId;
+      }
+      // const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      return { userId };
+    } catch (err) {
+      console.log("JWT ERROR:", err.message);
+      return {};
+    }
   },
 });
 

@@ -9,6 +9,7 @@ const typeDefs = gql`
   type Post {
     id: ID!
     content: String!
+    user: User
   }
 
   type Query {
@@ -17,6 +18,7 @@ const typeDefs = gql`
 
   type Mutation {
     register(email: String!, password: String!): String
+    login(email: String!, password: String!): String
     createPost(content: String!): Post
   }
 `;
